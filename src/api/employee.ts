@@ -3,7 +3,7 @@ import type { Employee, EmployeeQuery, PageResult } from '@/types/employee'
 // 模拟数据库：先用内存数组。
 // 后面接后端时，把下面的函数体换成 axios 请求即可，函数签名不用变。
 let employees: Employee[] = [
-  { id: 1, name: '张三', gender: 'male', phone: '13800000001', email: 'zhangsan@example.com', department: '技术部', position: '前端工程师', status: 1, joinDate: '2023-03-01' },
+  { id: 1, name: '张三-CICD', gender: 'male', phone: '13800000001', email: 'zhangsan@example.com', department: '技术部', position: '前端工程师', status: 1, joinDate: '2023-03-01' },
   { id: 2, name: '李四', gender: 'female', phone: '13800000002', email: 'lisi@example.com', department: '产品部', position: '产品经理', status: 1, joinDate: '2023-05-12' },
   { id: 3, name: '王五', gender: 'male', phone: '13800000003', email: 'wangwu@example.com', department: '技术部', position: '后端工程师', status: 1, joinDate: '2022-11-20' },
   { id: 4, name: '赵六', gender: 'female', phone: '13800000004', email: 'zhaoliu@example.com', department: '人事部', position: 'HR', status: 1, joinDate: '2024-01-08' },
