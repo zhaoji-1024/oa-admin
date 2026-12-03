@@ -52,6 +52,6 @@ jobs:
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
         run: |
-          rsync -az --delete \
+          rsync -rlptz --delete \
             -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT -o StrictHostKeyChecking=yes" \
             dist/ "$SSH_USER@$SSH_HOST:/var/www/oa-admin/"
