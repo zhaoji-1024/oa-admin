@@ -9,11 +9,17 @@ import 'element-plus/dist/index.css'
 import App from './App.vue'
 import router from './router'
 
-const app = createApp(App)
+async function bootstrap() {
+  // 只有开发环境才加载 mock，生产构建会被 tree-shaking 掉
+  if (import.meta.env.DEV) {
+    await import('./mock')
+  }
 
-app.use(createPinia())
-app.use(router)
-// 注册 Element Plus，并设置为中文
-app.use(ElementPlus, { locale: zhCn })
+  const app = createApp(App)
+  app.use(createPinia())
+  app.use(router)
+  app.use(ElementPlus, { locale: zhCn })
+  app.mount('#app')
+}
 
-app.mount('#app')
+void bootstrap()
