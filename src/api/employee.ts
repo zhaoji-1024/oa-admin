@@ -3,7 +3,15 @@ import type { Employee, EmployeeQuery, PageResult } from '@/types/employee'
 
 /** 分页查询 */
 export function getEmployeeList(params: EmployeeQuery) {
-  return http.get<PageResult<Employee>>('/employees', params)
+  // 去掉空值，避免后端收到 status= 这种非法参数
+  const query = {
+    keyword: params.keyword || undefined,
+    department: params.department || undefined,
+    status: params.status === '' ? undefined : params.status,
+    page: params.page,
+    pageSize: params.pageSize,
+  }
+  return http.get<PageResult<Employee>>('/employees', query)
 }
 
 /** 新增 */
