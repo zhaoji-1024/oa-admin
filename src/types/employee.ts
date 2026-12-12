@@ -15,6 +15,8 @@ export interface Employee {
   position: string
   status: EmployeeStatus
   joinDate: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 /** 列表查询参数 */

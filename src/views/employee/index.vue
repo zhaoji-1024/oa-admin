@@ -29,6 +29,10 @@ async function fetchList() {
     const res = await getEmployeeList(query)
     list.value = res.list
     total.value = res.total
+  } catch {
+    // 提示已由拦截器处理；这里保证列表回到空状态，而不是留着旧数据
+    list.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
@@ -148,8 +152,6 @@ async function handleSubmit() {
     }
     dialogVisible.value = false
     fetchList()
-  } catch (error) {
-    ElMessage.error((error as Error).message || '操作失败')
   } finally {
     submitting.value = false
   }
@@ -163,18 +165,17 @@ async function handleDelete(row: Employee) {
       cancelButtonText: '取消',
     })
   } catch {
-    // 用户点了取消，ElMessageBox 会 reject，这里直接返回
     return
   }
-
-  await deleteEmployee(row.id)
-  ElMessage.success('删除成功')
-
-  // 当前页只剩这一条且不是第一页时，删完要回上一页，否则停在空页
-  if (list.value.length === 1 && query.page > 1) {
-    query.page -= 1
-  }
-  fetchList()
+  try {
+    await deleteEmployee(row.id)
+    ElMessage.success('删除成功')
+    // 当前页只剩这一条且不是第一页时，删完要回上一页，否则停在空页
+    if (list.value.length === 1 && query.page > 1) {
+      query.page -= 1
+    }
+    fetchList()
+  } catch { }
 }
 
 </script>

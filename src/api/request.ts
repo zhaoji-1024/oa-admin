@@ -9,7 +9,7 @@ import { ElMessage } from 'element-plus'
 export interface ApiResult<T = unknown> {
   code: number
   message: string
-  data: T
+  data: T | null
 }
 
 // 创建实例：baseURL 让所有请求自动带上 /api 前缀
@@ -17,6 +17,20 @@ const instance: AxiosInstance = axios.create({
   baseURL: '/api',
   timeout: 10000,
 })
+
+/** 从后端错误响应里提取可读提示 */
+function extractMessage(data: unknown): string {
+  if (!data || typeof data !== 'object') return ''
+  const body = data as { message?: unknown; error?: unknown }
+  // class-validator 校验失败时 message 是字符串数组
+  if (Array.isArray(body.message)) {
+    return body.message.join('；')
+  }
+  if (typeof body.message === 'string') {
+    return body.message
+  }
+  return typeof body.error === 'string' ? body.error : ''
+}
 
 // 请求拦截器：以后加 token 就写这里
 instance.interceptors.request.use(
@@ -41,9 +55,9 @@ instance.interceptors.response.use(
     return response
   },
   (error) => {
-    // 网络错误、超时、4xx、5xx 都会走到这里
-    ElMessage.error(error.message || '网络异常')
-    return Promise.reject(error)
+    const message = extractMessage(error.response?.data) || error.message || '网络异常'
+    ElMessage.error(message)
+    return Promise.reject(new Error(message))
   },
 )
 
@@ -51,7 +65,7 @@ instance.interceptors.response.use(
  * 统一拆包：对外只暴露业务数据，调用方不用关心 code/message
  */
 function request<T>(config: AxiosRequestConfig): Promise<T> {
-  return instance.request<ApiResult<T>>(config).then((res) => res.data.data)
+  return instance.request<ApiResult<T>>(config).then((res) => res.data.data as T)
 }
 
 export const http = {
